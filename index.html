@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NTS · Simulador Mattelsa — Local (NFT educativo)</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --accent:#1f7a6b; --muted:#6b7280;
+    --glass: rgba(255,255,255,0.7);
+  }
+  *{box-sizing:border-box}
+  body{font-family:Inter,ui-sans-serif,system-ui,Arial,sans-serif;margin:0;background:linear-gradient(180deg,#f0f6f5 0%, #fbfcff 100%);color:#0b1320}
+  header{background:linear-gradient(90deg,#0f6460,#2aa07b);color:#fff;padding:18px 20px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:6px 0 0 0;opacity:.95;font-size:13px}
+  .wrap{max-width:1100px;margin:18px auto;padding:16px}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:16px}
+  .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(7,12,20,0.06)}
+  label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+  input,select,textarea,button{font-size:14px;padding:8px;border-radius:8px;border:1px solid #e6eef0;width:100%}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{flex:1}
+  .btn{background:var(--accent);color:#fff;border:none;cursor:pointer;padding:10px 12px;border-radius:10px}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .muted{color:var(--muted);font-size:13px}
+  h3{margin:8px 0 10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--glass);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted);border:1px solid #eef6f4}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .tile{background:linear-gradient(180deg,#fff,#fbfffd);padding:10px;border-radius:10px;border:1px solid #eef6f6;display:flex;flex-direction:column;gap:8px}
+  .meta{font-size:12px;color:var(--muted)}
+  .large{font-weight:700}
+  .controls{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .small{font-size:12px}
+  .kbd{background:#0f1724;color:#fff;padding:2px 6px;border-radius:6px;font-family:monospace;font-size:12px}
+  footer{max-width:1100px;margin:18px auto;padding:8px;color:var(--muted);font-size:13px}
+  pre{background:#0f1724;color:#fff;padding:10px;border-radius:8px;overflow:auto;font-size:12px}
+  .badge{display:inline-block;padding:4px 8px;border-radius:8px;background:#eefaf6;color:#07544a;font-weight:600;font-size:12px}
+  .danger{background:#fff4f4;color:#7b1e1e;border:1px solid #ffdede}
+  .success{background:#effcf3;color:#064e3b;border:1px solid #b7f5d6}
+  .actions{display:flex;gap:8px;margin-top:6px}
+  /* responsive */
+  @media (max-width:900px){ .grid{grid-template-columns:1fr; } header h1{font-size:18px} }
+</style>
+</head>
+<body>
+<header>
+  <div style="max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <h1>NTS · Simulador Mattelsa (Local demo)</h1>
+      <p>Mintea prendas digitales, NTS VIP, descuentos y experiencias — TODO local, didáctico y privado.</p>
+    </div>
+    <div style="text-align:right">
+      <div class="badge">Demo local — No usar datos reales</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <!-- SIDEBAR: Mint + Wallet -->
+    <div class="card">
+      <h3>Mintear nuevo NTS</h3>
+
+      <label>Tipo</label>
+      <select id="typeSel">
+        <option value="VIP">VIP - Acceso exclusivo</option>
+        <option value="PRENDA">Prenda digital (avatar)</option>
+        <option value="DESCUENTO">Descuento exclusivo</option>
+        <option value="EXPERIENCIA">Experiencia interactiva</option>
+        <option value="COLECCIONABLE">Coleccionable (ed. limitada)</option>
+      </select>
+
+      <label>Nombre / Título</label>
+      <input id="titleInp" placeholder="Ej. Chaqueta Neon Mattelsa (Digital)">
+
+      <label>Descripción</label>
+      <textarea id="descInp" rows="3" placeholder="Descripción corta..."></textarea>
+
+      <label>Programa / Colección</label>
+      <input id="collectionInp" placeholder="Ej. Colección Verano 2025 / Avatares Hombre">
+
+      <div class="row">
+        <div style="flex:2">
+          <label>Edición (número total) <span class="muted small">- opcional</span></label>
+          <input id="editionInp" placeholder="Ej. 100">
+        </div>
+        <div style="flex:1">
+          <label>Precio (UCoin) <span class="muted small">- opcional</span></label>
+          <input id="priceInp" placeholder="0">
+        </div>
+      </div>
+
+      <label>Metadatos extra (JSON) <span class="muted small">ej. {"talla":"M","color":"negro"}</span></label>
+      <textarea id="metaExtra" rows="3" placeholder='{"talla":"M"}'></textarea>
+
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="mintBtn">Mintear NTS</button>
+        <button class="btn ghost" id="clearBtn">Limpiar</button>
+      </div>
+
+      <hr style="margin:12px 0">
+
+      <h3>Wallets simuladas</h3>
+      <label>Wallet activa</label>
+      <select id="walletSel"></select>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="newWalletBtn">Crear wallet</button>
+        <button class="btn ghost" id="exportWalletBtn">Exportar</button>
+      </div>
+
+      <div style="margin-top:10px" id="walletInfo" class="muted"></div>
+
+      <hr style="margin:12px 0">
+
+      <h3>Operaciones rápidas</h3>
+      <label>Token / ID</label>
+      <input id="tokenInp" placeholder="Pega tokenId para acciones">
+
+      <div class="actions">
+        <button class="btn" id="viewTokenBtn">Ver</button>
+        <button class="btn ghost" id="transferBtn">Transferir</button>
+        <button class="btn ghost" id="downloadJsonBtn">Descargar JSON</button>
+      </div>
+
+      <div style="margin-top:10px" class="muted small">
+        <strong>Nota:</strong> todo se guarda en tu navegador (localStorage). Exporta los JSON si quieres compartir.
+      </div>
+    </div>
+
+    <!-- MAIN: Galería y controles -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <h3>Vitrina / Galería de NTS</h3>
+          <div class="muted small">Filtra, busca, y abre cada NTS para ver metadatos, huella SHA-256 y opción de transferir.</div>
+        </div>
+        <div style="text-align:right">
+          <div class="chips" id="statsChips"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="controls">
+        <input id="searchInp" placeholder="Buscar por título, colección o tokenId" />
+        <select id="filterType">
+          <option value="">— Todos los tipos —</option>
+          <option value="VIP">VIP</option>
+          <option value="PRENDA">Prenda</option>
+          <option value="DESCUENTO">Descuento</option>
+          <option value="EXPERIENCIA">Experiencia</option>
+          <option value="COLECCIONABLE">Coleccionable</option>
+        </select>
+        <button class="btn ghost" id="refreshBtn">Refrescar</button>
+        <button class="btn" id="exportCsvBtn">Export CSV</button>
+      </div>
+
+      <div id="gallery" class="gallery" style="margin-top:12px"></div>
+
+      <details style="margin-top:12px">
+        <summary>Metadatos / Esquema (ejemplo)</summary>
+        <pre id="metaSchema" style="margin-top:8px"></pre>
+      </details>
+
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="muted">Simulación local · No es una blockchain real · Privatidad: evita datos reales de estudiantes · Autor: Equipo NTS Simulador</div>
+  </div>
+</footer>
+
+<script>
+/*
+  NTS Simulador - código didáctico
+  - UUIDv4 generator
+  - SHA-256 via Web Crypto (hex)
+  - Simula firma HMAC con clave local (secreto por wallet)
+  - Guarda tokens en localStorage: key = NTS_SIM_STATE_V1
+  - Metadatos JSON conforme a esquema simple (nombre, descripción, tipo, colección, edition, price, attributes, issuer, owner, tokenId, fingerprint)
+*/
+
+/* ---------- Utilidades ---------- */
+function uuidv4(){
+  // generación simple UUIDv4
+  return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c =>
+    (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+  );
+}
+
+async function sha256Hex(str){
+  const data = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  const arr = Array.from(new Uint8Array(hash));
+  return arr.map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// HMAC-like simple signature: HMAC-SHA256 with key (key must be string)
+async function hmacSha256Hex(key, message){
+  const enc = new TextEncoder();
+  const keyData = enc.encode(key);
+  const msgData = enc.encode(message);
+  const cryptoKey = await crypto.subtle.importKey('raw', keyData, {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', cryptoKey, msgData);
+  const arr = Array.from(new Uint8Array(sig));
+  return arr.map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- Estado local ---------- */
+const LSK = "NTS_SIM_STATE_V1";
+let state = {
+  wallets: [],   // {id, label, secret}
+  tokens: []     // array de metadatos NTS
+};
+
+function saveState(){ localStorage.setItem(LSK, JSON.stringify(state)); }
+function loadState(){
+  const raw = localStorage.getItem(LSK);
+  if(raw) try{ state = JSON.parse(raw); }catch(e){ console.warn(e); }
+}
+
+// init seed
+loadState();
+if(!state.wallets.length){
+  // crear 2 wallets demo
+  state.wallets.push(createWalletObj("Cartera Principal"));
+  state.wallets.push(createWalletObj("Cartera Tienda"));
+  saveState();
+}
+
+/* ---------- Wallet helpers ---------- */
+function createWalletObj(label){
+  const id = "WAL-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  // secreto local aleatorio (usado para firma HMAC). NO ES CLAVE REAL RSA.
+  const secret = uuidv4()+Math.random().toString(36).slice(2,6);
+  return { id, label: label||"Wallet", secret };
+}
+
+function getActiveWalletId(){
+  const sel = document.getElementById("walletSel");
+  return sel.value || (state.wallets[0] && state.wallets[0].id) || null;
+}
+
+/* ---------- DOM mount ---------- */
+const els = {
+  typeSel: document.getElementById("typeSel"),
+  titleInp: document.getElementById("titleInp"),
+  descInp: document.getElementById("descInp"),
+  collectionInp: document.getElementById("collectionInp"),
+  editionInp: document.getElementById("editionInp"),
+  priceInp: document.getElementById("priceInp"),
+  metaExtra: document.getElementById("metaExtra"),
+  mintBtn: document.getElementById("mintBtn"),
+  clearBtn: document.getElementById("clearBtn"),
+  walletSel: document.getElementById("walletSel"),
+  newWalletBtn: document.getElementById("newWalletBtn"),
+  exportWalletBtn: document.getElementById("exportWalletBtn"),
+  walletInfo: document.getElementById("walletInfo"),
+  tokenInp: document.getElementById("tokenInp"),
+  viewTokenBtn: document.getElementById("viewTokenBtn"),
+  transferBtn: document.getElementById("transferBtn"),
+  downloadJsonBtn: document.getElementById("downloadJsonBtn"),
+  searchInp: document.getElementById("searchInp"),
+  filterType: document.getElementById("filterType"),
+  refreshBtn: document.getElementById("refreshBtn"),
+  gallery: document.getElementById("gallery"),
+  metaSchema: document.getElementById("metaSchema"),
+  statsChips: document.getElementById("statsChips"),
+  exportCsvBtn: document.getElementById("exportCsvBtn")
+};
+
+function mountWallets(){
+  els.walletSel.innerHTML = state.wallets.map(w=>`<option value="${w.id}">${w.label} (${w.id})</option>`).join("");
+  renderWalletInfo();
+}
+
+function renderWalletInfo(){
+  const wid = getActiveWalletId();
+  const w = state.wallets.find(x=>x.id===wid);
+  if(!w){ els.walletInfo.innerHTML = "<div class='muted'>No wallet seleccionada</div>"; return; }
+  const owned = state.tokens.filter(t=>t.owner===w.id).length;
+  els.walletInfo.innerHTML = `<div><strong>${w.label}</strong> <span class="muted">(${w.id})</span></div>
+    <div class="muted small">Tokens propiedad: <span class="kbd">${owned}</span></div>
+    <div class="muted small">Clave local: <span class="mono">${w.secret.slice(0,14)}...</span></div>`;
+}
+
+/* ---------- Esquema de metadatos (ejemplo) ---------- */
+const METASCHEMA = {
+  tokenId: "string - UUID / identificador único",
+  title: "string - título del NTS",
+  description: "string - descripción corta",
+  type: "VIP | PRENDA | DESCUENTO | EXPERIENCIA | COLECCIONABLE",
+  collection: "string - colección o campaña (ej. Verano 2025)",
+  edition: "number|null - número total de unidades (para ed. limitada)",
+  price: "number - precio simulado en UCoin",
+  attributes: "object - atributos libres (talla, color, avatarSize, expires...)",
+  issuer: "walletId - wallet que minteó",
+  owner: "walletId - propietario actual",
+  mintedAt: "ISO timestamp",
+  fingerprint: "SHA-256 hex del JSON de metadatos (sin fingerprint)",
+  signature: "HMAC-SHA256 hex firmado por issuer secret (simulado)"
+};
+els.metaSchema.textContent = JSON.stringify(METASCHEMA, null, 2);
+
+/* ---------- Minting ---------- */
+els.mintBtn.addEventListener("click", async ()=>{
+  const title = els.titleInp.value.trim() || ("NTS " + new Date().toLocaleString());
+  const desc = els.descInp.value.trim();
+  const type = els.typeSel.value;
+  const collection = els.collectionInp.value.trim() || "Mattelsa Simulación";
+  const edition = els.editionInp.value ? parseInt(els.editionInp.value,10) : null;
+  const price = els.priceInp.value ? Number(els.priceInp.value) : 0;
+  let attrs = {};
+  if(els.metaExtra.value.trim()){
+    try{ attrs = JSON.parse(els.metaExtra.value); }catch(e){ alert("JSON inválido en Metadatos extra"); return; }
+  }
+
+  const issuerId = getActiveWalletId();
+  if(!issuerId){ alert("Selecciona una wallet emisora"); return; }
+
+  // crear metadatos base
+  const tokenId = "NTS-"+uuidv4().toUpperCase();
+  const meta = {
+    tokenId, title, description: desc, type, collection, edition, price, attributes: attrs,
+    issuer: issuerId, owner: issuerId, mintedAt: new Date().toISOString()
+  };
+
+  // fingerprint: sha256 del JSON sin fingerprint/signature
+  const fingerprint = await sha256Hex(JSON.stringify(meta));
+  meta.fingerprint = fingerprint;
+
+  // firma simulada por issuer (HMAC con secret)
+  const issuer = state.wallets.find(w=>w.id===issuerId);
+  const signature = await hmacSha256Hex(issuer.secret, fingerprint);
+  meta.signature = signature;
+
+  // guardar token
+  state.tokens.push(meta);
+  saveState();
+  renderAll();
+  alert("NTS minteado: " + tokenId);
+});
+
+/* ---------- Otras interacciones ---------- */
+els.clearBtn.addEventListener("click", ()=>{ els.titleInp.value=""; els.descInp.value=""; els.collectionInp.value=""; els.metaExtra.value=""; els.editionInp.value=""; els.priceInp.value=""; });
+
+els.newWalletBtn.addEventListener("click", ()=>{
+  const label = prompt("Nombre de la wallet (ej. Cartera Estudio)") || ("Wallet "+(state.wallets.length+1));
+  const w = createWalletObj(label);
+  state.wallets.push(w);
+  saveState(); mountWallets();
+  alert("Wallet creada: "+w.id);
+});
+
+els.exportWalletBtn.addEventListener("click", ()=>{
+  const wid = getActiveWalletId();
+  const w = state.wallets.find(x=>x.id===wid);
+  if(!w) return alert("Selecciona wallet");
+  const blob = new Blob([JSON.stringify(w, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download = `${w.id}.json`; a.click();
+  URL.revokeObjectURL(url);
+});
+
+els.viewTokenBtn.addEventListener("click", ()=>{ viewTokenByInput(); });
+els.transferBtn.addEventListener("click", ()=>{ transferTokenDialog(); });
+els.downloadJsonBtn.addEventListener("click", ()=>{ downloadTokenJsonByInput(); });
+
+els.refreshBtn.addEventListener("click", renderAll);
+els.exportCsvBtn.addEventListener("click", exportCsv);
+
+/* ---------- Token views / transfer ---------- */
+function viewTokenByInput(){
+  const id = document.getElementById("tokenInp").value.trim();
+  if(!id) return alert("Pega un tokenId en el campo Token / ID");
+  const t = state.tokens.find(x=>x.tokenId===id);
+  if(!t) return alert("Token no encontrado");
+  showTokenModal(t);
+}
+
+function showTokenModal(t){
+  // simple modal con prompt
+  const ownerLabel = (state.wallets.find(w=>w.id===t.owner)||{}).label || t.owner;
+  const issuerLabel = (state.wallets.find(w=>w.id===t.issuer)||{}).label || t.issuer;
+  const txt = [
+    `Token: ${t.tokenId}`,
+    `Título: ${t.title}`,
+    `Tipo: ${t.type}`,
+    `Colección: ${t.collection}`,
+    `Owner: ${ownerLabel} (${t.owner})`,
+    `Issuer: ${issuerLabel} (${t.issuer})`,
+    `Minted: ${t.mintedAt}`,
+    `Fingerprint (SHA-256): ${t.fingerprint}`,
+    `Signature (simulada): ${t.signature}`,
+    `Atributos: ${JSON.stringify(t.attributes)}`
+  ].join("\n\n");
+  if(confirm(txt + "\n\n¿Quieres generar QR (requiere internet)?")){
+    // generar QR con servicio externo qrcode api (opcional)
+    const url = encodeURIComponent("nts://"+t.tokenId);
+    window.open(`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${url}`, '_blank');
+  }
+}
+
+function transferTokenDialog(){
+  const id = document.getElementById("tokenInp").value.trim();
+  if(!id) return alert("Pega un tokenId primero");
+  const t = state.tokens.find(x=>x.tokenId===id);
+  if(!t) return alert("Token no encontrado");
+  const target = prompt("Ingresa walletId destino (ver lista en selector):");
+  if(!target) return;
+  const targetWallet = state.wallets.find(w=>w.id===target);
+  if(!targetWallet){ alert("Wallet destino no existe"); return; }
+  // transferir
+  const prevOwner = t.owner;
+  t.owner = targetWallet.id;
+  // registrar transferencia como evento dentro del token (simple)
+  t.transferHistory = t.transferHistory || [];
+  t.transferHistory.push({from:prevOwner,to:targetWallet.id,at:new Date().toISOString()});
+  saveState();
+  renderAll();
+  alert("Transferencia simulada OK");
+}
+
+function downloadTokenJsonByInput(){
+  const id = document.getElementById("tokenInp").value.trim();
+  if(!id) return alert("Pega un tokenId primero");
+  const t = state.tokens.find(x=>x.tokenId===id);
+  if(!t) return alert("Token no encontrado");
+  const blob = new Blob([JSON.stringify(t, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${t.tokenId}.json`; a.click();
+}
+
+/* ---------- Gallery rendering ---------- */
+function renderAll(){
+  mountWallets();
+  renderWalletInfo();
+  // stats chips
+  const total = state.tokens.length;
+  const types = {};
+  state.tokens.forEach(t=>types[t.type] = (types[t.type]||0)+1);
+  els.statsChips.innerHTML = `<div class="chip">Total: ${total}</div>` + Object.entries(types).map(([k,v])=>`<div class="chip">${k}: ${v}</div>`).join('');
+  // gallery items
+  const q = els.searchInp.value.trim().toLowerCase();
+  const ftype = els.filterType.value;
+  const items = state.tokens.filter(t=>{
+    if(ftype && t.type!==ftype) return false;
+    if(!q) return true;
+    return (t.title||"").toLowerCase().includes(q) || (t.collection||"").toLowerCase().includes(q) || (t.tokenId||"").toLowerCase().includes(q);
+  }).slice().reverse();
+  els.gallery.innerHTML = items.map(t => tileHtml(t)).join("");
+  attachTileListeners();
+}
+
+function tileHtml(t){
+  const ownerLabel = (state.wallets.find(w=>w.id===t.owner)||{}).label || t.owner;
+  const small = (t.edition? `Ed. ${t.edition}` : '') + (t.price ? ` · ${t.price} UCoin` : '');
+  // preview icon by type
+  const icon = {
+    VIP:'✨', PRENDA:'👕', DESCUENTO:'🏷️', EXPERIENCIA:'🎮', COLECCIONABLE:'🧩'
+  }[t.type] || '🔷';
+  return `
+    <div class="tile" data-token="${t.tokenId}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:18px">${icon} <span class="large">${escapeHtml(t.title)}</span></div>
+        <div class="muted small">${escapeHtml(t.collection||'')}</div>
+      </div>
+      <div class="meta">${escapeHtml(t.description||'')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div class="muted small">Owner: <strong>${escapeHtml(ownerLabel)}</strong></div>
+        <div class="muted small">${small}</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn small viewBtn">Abrir</button>
+        <button class="btn ghost small qrBtn">QR</button>
+        <button class="btn ghost small transferBtn">Transferir</button>
+      </div>
+    </div>
+  `;
+}
+
+function attachTileListeners(){
+  document.querySelectorAll('.tile').forEach(tile=>{
+    const token = tile.dataset.token;
+    tile.querySelector('.viewBtn').onclick = ()=>{ const t = state.tokens.find(x=>x.tokenId===token); showTokenModal(t); }
+    tile.querySelector('.qrBtn').onclick = ()=>{ const t = state.tokens.find(x=>x.tokenId===token); openQrForToken(t); }
+    tile.querySelector('.transferBtn').onclick = ()=>{ document.getElementById('tokenInp').value=token; transferTokenDialog(); }
+  });
+}
+
+/* ---------- QR helpers ---------- */
+function openQrForToken(t){
+  // Si hay conexión a internet, usamos API pública (rápido para demo).
+  const payload = "nts://"+t.tokenId;
+  if(navigator.onLine){
+    const url = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(payload)}`;
+    window.open(url, '_blank');
+  }else{
+    // fallback: generar "placeholder" en canvas (no es QR, solo imagen con texto)
+    const c = document.createElement('canvas'); c.width=300; c.height=300;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,300,300);
+    ctx.fillStyle = '#0b1320'; ctx.font = 'bold 12px monospace';
+    wrapText(ctx, payload, 12, 30, 276, 16);
+    const url = c.toDataURL('image/png');
+    const w = window.open('about:blank','qr'); if(w) w.document.body.style.background='#fff', w.document.body.innerHTML = `<img src="${url}" alt="QR placeholder"><p style="font-family:Arial;color:#444">${payload}</p>`;
+  }
+}
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '';
+  for(let n=0;n<words.length;n++){
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if(metrics.width > maxWidth && n>0){
+      ctx.fillText(line, x, y);
+      line = words[n] + ' ';
+      y += lineHeight;
+    } else { line = testLine; }
+  }
+  ctx.fillText(line, x, y);
+}
+
+/* ---------- CSV export ---------- */
+function exportCsv(){
+  if(!state.tokens.length) return alert("No hay tokens para exportar");
+  const headers = ["tokenId","title","type","collection","owner","issuer","mintedAt","fingerprint"];
+  const rows = state.tokens.map(t => headers.map(h => `"${String(t[h]||'').replace(/"/g,'""')}"`).join(","));
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nts_export.csv'; a.click();
+}
+
+/* ---------- small helpers ---------- */
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+
+/* ---------- on load ---------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  renderAll();
+  // hook search live
+  els.searchInp.addEventListener('input', ()=>{ renderAll(); });
+  els.filterType.addEventListener('change', ()=>{ renderAll(); });
+
+  // shortcut: doble clic en token field para llenar con primer token
+  document.getElementById('tokenInp').addEventListener('dblclick', ()=>{
+    if(state.tokens.length) document.getElementById('tokenInp').value = state.tokens[state.tokens.length-1].tokenId;
+  });
+});
+</script>
+</body>
+</html>
